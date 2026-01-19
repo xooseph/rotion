@@ -1,14 +1,19 @@
-use axum::{routing::{Router, get}};
+use axum::{Router};
 
-#[tokio::main]
+use rotion::controllers::book_controller::books_routers;
 
-async fn main() {
-    let app = Router::new().route("/", get(home));
-
-    let listener = tokio::net::TcpListener::bind("localhost:3000").await.unwrap();
-    axum::serve(listener, app).await.unwrap();
+fn create_app() -> Router {
+    Router::new()
+        .merge(books_routers())
 }
 
-async fn home() -> &'static str{
-    "Mi primer API con Rust."
+#[tokio::main]
+async fn main() {
+    let app = create_app();
+
+    let listener = tokio::net::TcpListener::bind("localhost:3000")
+        .await
+        .unwrap();
+
+    axum::serve(listener, app).await.unwrap();
 }
